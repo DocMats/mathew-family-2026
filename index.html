@@ -806,7 +806,7 @@
        * Execute as: Me, Who has access: Anyone):
        *
        *   function doPost(e) {
-       *     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+       *     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
        *     const data = JSON.parse(e.postData.contents);
        *     sheet.appendRow([new Date(), data.name, data.message]);
        *     return ContentService
@@ -814,9 +814,30 @@
        *       .setMimeType(ContentService.MimeType.JSON);
        *   }
        *
-       *   function doGet() {
-       *     const rows = SpreadsheetApp.getActiveSpreadsheet()
-       *       .getActiveSheet().getDataRange().getValues().slice(1);
+       *   function doGet(e) {
+       *     const ss = SpreadsheetApp.getActiveSpreadsheet();
+       *     if (e && e.parameter && e.parameter.action === "visit") {
+       *       let visits = ss.getSheetByName("Visits");
+       *       if (!visits) {
+       *         visits = ss.insertSheet("Visits");
+       *         visits.appendRow(["Timestamp", "Page", "Referrer"]);
+       *       }
+       *       const lock = LockService.getScriptLock();
+       *       try {
+       *         lock.waitLock(5000);
+       *         visits.appendRow([
+       *           new Date(),
+       *           e.parameter.page || "/",
+       *           e.parameter.ref || "direct",
+       *         ]);
+       *       } finally {
+       *         lock.releaseLock();
+       *       }
+       *       return ContentService
+       *         .createTextOutput(JSON.stringify({ status: "ok" }))
+       *         .setMimeType(ContentService.MimeType.JSON);
+       *     }
+       *     const rows = ss.getSheets()[0].getDataRange().getValues().slice(1);
        *     const wishes = rows.map(r => ({
        *       timestamp: r[0], name: r[1], message: r[2]
        *     })).reverse();
@@ -829,6 +850,7 @@
       const GOOGLE_SHEETS_WEB_APP_URL =
         'https://script.google.com/macros/s/AKfycbxpGp8l6PrVKFQz4Al5bc8juWp-CpRSqcjhZ8QeM9O7YR0G_BYrUkfs1mlSlKv3sjIq_g/exec';
       const LOCAL_WISHES_KEY = 'mathew_family_2026_wishes';
+      const VISIT_LOGGED_KEY = 'mathew_family_2026_visit_logged';
 
       /**
        * Chapters for 2026 in order, with Social Activism grouped lower down,
@@ -2045,6 +2067,34 @@
         }
       });
 
+      // Log one anonymous page visit per browser session to the Google Sheet
+      function logVisit() {
+        if (!GOOGLE_SHEETS_WEB_APP_URL) return;
+        const host = window.location.hostname;
+        if (!host || host === 'localhost' || host === '127.0.0.1') return;
+
+        try {
+          if (sessionStorage.getItem(VISIT_LOGGED_KEY)) return;
+          sessionStorage.setItem(VISIT_LOGGED_KEY, '1');
+        } catch {
+          // Proceed even if sessionStorage is unavailable
+        }
+
+        const params = new URLSearchParams({
+          action: 'visit',
+          page: window.location.pathname || '/',
+          ref: document.referrer ? document.referrer.slice(0, 200) : 'direct',
+        });
+        const sep = GOOGLE_SHEETS_WEB_APP_URL.includes('?') ? '&' : '?';
+
+        fetch(`${GOOGLE_SHEETS_WEB_APP_URL}${sep}${params.toString()}`, {
+          method: 'GET',
+          cache: 'no-store',
+        }).catch(() => {
+          // Silently ignore network or blocker failures
+        });
+      }
+
       // Boot app
       async function init() {
         renderNav();
@@ -2059,6 +2109,7 @@
         }
         renderCards(manifest);
         loadWishes();
+        logVisit();
         observeReveals();
       }
 
