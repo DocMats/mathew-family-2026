@@ -544,20 +544,20 @@
       <!-- Dynamically rendered by script -->
     </div>
 
-    <!-- Bottom Share & Print Actions -->
+    <!-- Bottom Share Action -->
     <section
       id="action-bar"
       class="no-print reveal mt-14 rounded-3xl border border-cream-300 bg-cream-50/90 p-6 text-center shadow-soft sm:p-8"
-      aria-label="Share or save this review"
+      aria-label="Share this review"
     >
       <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-500">
         Pass It On
       </p>
       <h2 class="mt-2 font-serif text-3xl font-semibold text-espresso-900">
-        Share &amp; Keep This Year
+        Share This Year
       </h2>
       <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-espresso-600">
-        Send this keepsake to family and friends on WhatsApp, or save a print-ready PDF copy for your album.
+        Send this keepsake to family and friends on WhatsApp.
       </p>
       <div class="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
         <button
@@ -569,19 +569,6 @@
             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 004.76 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.17-1.56-1.17-2.98 0-1.41.74-2.11 1-2.39.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.42.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z" />
           </svg>
           Share on WhatsApp
-        </button>
-
-        <button
-          id="print-pdf-btn"
-          type="button"
-          class="inline-flex items-center justify-center gap-2.5 rounded-full border border-espresso-900/20 bg-white px-6 py-3 text-sm font-medium text-espresso-900 shadow-sm transition hover:border-espresso-900/40 hover:bg-cream-200/50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-espresso-800 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
-        >
-          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 9V2h12v7" />
-            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
-            <rect x="6" y="14" width="12" height="8" rx="1" />
-          </svg>
-          Save as PDF
         </button>
       </div>
     </section>
@@ -601,6 +588,9 @@
         </h2>
         <p class="mt-2 text-sm leading-relaxed text-espresso-600">
           Whether it's a favorite memory, a blessing for the year ahead, or simply a hello, we would treasure a line from you.
+        </p>
+        <p class="mt-2.5 text-sm font-medium italic text-terracotta-600">
+          Don’t just scroll by—please take a moment to leave your wishes below! We truly love reading every single note and hearing how you’re doing.
         </p>
       </div>
 
@@ -1896,15 +1886,11 @@
         elements.forEach((el) => observer.observe(el));
       }
 
-      // WhatsApp Share & Print buttons
+      // WhatsApp Share button
       document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
         const shareText = `The Mathew Family — 2026 in Review\nTake a look at our family's memories, milestones, and gratitude from 2026:\n${window.location.href}`;
         const url = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
         window.open(url, '_blank', 'noopener,noreferrer');
-      });
-
-      document.getElementById('print-pdf-btn').addEventListener('click', () => {
-        window.print();
       });
 
       // Scroll-to-top button
